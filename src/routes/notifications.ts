@@ -1,0 +1,16 @@
+import { Router } from 'express';
+import { authenticate } from '../middleware/authenticate';
+import { validateQuery } from '../middleware/validate-query';
+import { notificationQuerySchema, preferenceSchema } from '../validators/phase8';
+import { listNotifications, unreadCount, getPreferences, updatePreferences, markRead, markAllRead } from '../controllers/notifications';
+import { validateUuidParam } from '../middleware/validate-uuid-param';
+import { validateBody } from '../middleware/validate-body';
+const router = Router();
+router.use(authenticate);
+router.get('/', validateQuery(notificationQuerySchema), listNotifications);
+router.get('/unread-count', unreadCount);
+router.get('/preferences', getPreferences);
+router.patch('/preferences', validateBody(preferenceSchema), updatePreferences);
+router.patch('/read-all', markAllRead);
+router.patch('/:id/read', validateUuidParam('id'), markRead);
+export default router;
